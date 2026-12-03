@@ -3,6 +3,7 @@ import { NodeHtmlMarkdown } from "node-html-markdown";
 import { parse } from "node-html-parser";
 import { readFile, writeFile } from "node:fs/promises";
 import { dirname, join, relative } from "node:path";
+import { navigation } from "../../../dynamic/navigation/index.ts";
 
 const ORIGIN = "https://longlanepasture.org";
 
@@ -21,6 +22,25 @@ const REMOVE = [
 	"[aria-hidden='true']",
 	"a[aria-label^='Anchor link']",
 ].join(",");
+
+/**
+ * The site's header and footer pages, as links to their Markdown copies.
+ * The copy holds only <main>, so without this an agent that lands on one page
+ * has no way to the rest of the site.
+ */
+function navigationSection(current: string): string {
+	const links = navigation
+		.filter(({ nav, footer }) => nav || footer)
+		.filter(({ path }) => path.startsWith("/") && path !== current)
+		.map(({ name, path }) => `- [${name}](${ORIGIN}${path}index.md)`);
+	return [
+		"## Navigation",
+		"",
+		...links,
+		"",
+		`Full index of the site: ${ORIGIN}/llms.txt`,
+	].join("\n");
+}
 
 const markdown = new NodeHtmlMarkdown({
 	maxConsecutiveNewlines: 2,
@@ -94,7 +114,7 @@ async function convert(out: string, page: string): Promise<Page | null> {
 	const body = markdown.translate(main.innerHTML).trim();
 	await writeFile(
 		join(dirname(file), "index.md"),
-		`${frontMatter}\n\n${body}\n`,
+		`${frontMatter}\n\n${body}\n\n---\n\n${navigationSection(path)}\n`,
 	);
 
 	const link = `<link rel="alternate" type="text/markdown" href="${path}index.md"/>`;
