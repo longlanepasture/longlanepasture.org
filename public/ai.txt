@@ -1,0 +1,4 @@
+# AI training and use of this site's text and images is permitted.
+# https://site.spawning.ai/spawning-ai-txt
+User-Agent: *
+Allow: /

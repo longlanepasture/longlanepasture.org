@@ -52,6 +52,10 @@ export async function headers(): Promise<string> {
 			],
 			["Release", new Date().toISOString().split("T")[0]],
 		],
+		// https://github.com/buettner/private-prefetch-proxy/blob/main/traffic-advice.md
+		"/.well-known/traffic-advice": [
+			["Content-Type", "application/trafficadvice+json"],
+		],
 	};
 	const headers = Object.entries(tables)
 		.map(([path, table]) => [

@@ -32,22 +32,25 @@ const markdown = new NodeHtmlMarkdown({
  * ask for text/markdown, and point to it from the page's <head>.
  * The middleware in functions/_middleware.js serves it.
  */
-export async function markdownPages(out: string): Promise<void> {
+export type Page = { path: string; title: string; description: string };
+
+export async function markdownPages(out: string): Promise<Page[]> {
 	const pages = await glob("**/index.html", {
 		cwd: out,
 		// out/404 is removed by the postbuild.
 		ignore: ["404/**"],
 	});
-	await Promise.all(pages.map((page) => convert(out, page)));
+	const converted = await Promise.all(pages.map((page) => convert(out, page)));
+	return converted.filter((page): page is Page => page !== null);
 }
 
-async function convert(out: string, page: string): Promise<void> {
+async function convert(out: string, page: string): Promise<Page | null> {
 	const file = join(out, page);
 	const html = await readFile(file, "utf8");
 	const document = parse(html);
 	const main = document.querySelector("main");
 	if (!main) {
-		return;
+		return null;
 	}
 
 	const path = `/${relative(out, dirname(file))}/`.replace(/\/+/g, "/");
@@ -98,4 +101,5 @@ async function convert(out: string, page: string): Promise<void> {
 	if (!html.includes(link)) {
 		await writeFile(file, html.replace("</head>", `${link}</head>`));
 	}
+	return { path, title, description };
 }
