@@ -1,0 +1,9 @@
+- name: ai-task
+  color: "5319e7"
+  description: Handed to the automated assistant, which opens a pull request
+- name: ai-needs-answer
+  color: "d4c5f9"
+  description: The assistant asked a question on the issue and is waiting for a reply
+- name: content
+  color: "0e8a16"
+  description: Text, photos, opening times, newsletters and other site content

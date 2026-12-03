@@ -1,6 +1,4 @@
-import { navigation } from "../../dynamic/navigation";
-import { newsletters } from "../../dynamic/newsletters";
-import { mergeMetadata, URLify } from "../../lib/helpers";
+import { mergeMetadata } from "../../lib/helpers";
 import pkg from "../../package.json" with { type: "json" };
 import { ContactUsLink } from "../components/ContactUsLink";
 import { LatestNewsletter } from "../components/LatestNewsletter";
@@ -187,38 +185,20 @@ export default () => (
 				<a href="#newsletters" aria-label="Anchor link to Newsletters"></a>
 			</h2>
 			<LatestNewsletter />
-			<details>
-				<summary>Previous newsletters are available (click here)</summary>
-				<ul>
-					{newsletters.unshift() &&
-						newsletters.map(({ issue, url, date }) => (
-							<li key={date}>
-								{date}:{" "}
-								<a href={URLify(url)} target="_blank">
-									Issue № {issue}
-								</a>
-							</li>
-						))}
-				</ul>
-			</details>
+			<p>
+				Every issue since 2004 is in the{" "}
+				<NavigationLink to="/newsletters">newsletter archive</NavigationLink>.
+			</p>
 			<p>
 				To receive the newsletter by email, please <ContactUsLink />.
 			</p>
 		</article>
 		<article>
 			<h2>More stories</h2>
-			<details>
-				<summary>More stories about Long Lane Pasture</summary>{" "}
-				<ul>
-					{navigation
-						.filter(({ path }) => path.match(/^\/stories\/.+/))
-						.map(({ name, path }) => (
-							<li key={path}>
-								<NavigationLink to={path}></NavigationLink>
-							</li>
-						))}
-				</ul>
-			</details>
+			<p>
+				Read stories about the Pasture and the people who care for it in our{" "}
+				<NavigationLink to="/stories">stories</NavigationLink> collection.
+			</p>
 		</article>
 	</>
 );

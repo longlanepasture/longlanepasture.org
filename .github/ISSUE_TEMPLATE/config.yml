@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 🌿 Contact Long Lane Pasture
+    url: https://longlanepasture.org/the-trust
+    about: For questions about the pasture itself, volunteering, or visits, contact the trust rather than opening an issue here.
+  - name: 🤝 Contributing guide
+    url: https://github.com/omrilotan/longlanepasture.org/blob/main/CONTRIBUTING.md
+    about: How to run the site locally, the repository structure, and how to submit a pull request.

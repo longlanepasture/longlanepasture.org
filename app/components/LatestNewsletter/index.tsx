@@ -29,11 +29,7 @@ export const LatestNewsletter = () => {
 			)}
 			<br />
 			<small>
-				<NavigationLink
-					style={{ float: "inline-end" }}
-					to="/history"
-					anchor="newsletters"
-				>
+				<NavigationLink style={{ float: "inline-end" }} to="/newsletters">
 					Newsletter Archive
 				</NavigationLink>
 			</small>

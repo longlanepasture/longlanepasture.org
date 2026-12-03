@@ -4,7 +4,30 @@ This project is open to contributions. Please read the following guidelines and 
 
 ## Report an Issue
 
-Report bugs or request features via the [Issues tab](https://github.com/longlanepasture/longlanepasture.org/issues/new). Please include as much detail as possible. We will review it and respond as soon as possible.
+Report bugs or request features via the [Issues tab](https://github.com/longlanepasture/longlanepasture.org/issues/new/choose). Please include as much detail as possible. We will review it and respond as soon as possible.
+
+There are four templates to choose from:
+
+| Template               | Use it for                                                          |
+| ---------------------- | ------------------------------------------------------------------- |
+| 🐛 Bug report          | Something on the website is broken or looks wrong                   |
+| 📝 Content update      | Text, photos, opening times, newsletters and other content          |
+| 💡 Idea or improvement | A new feature or a change worth discussing first                    |
+| 🤖 AI-assisted change  | A small, self-contained change you would like handled automatically |
+
+## AI-assisted changes
+
+An issue opened with the 🤖 **AI-assisted change** template is picked up by an automated assistant. It reads the issue, and either asks clarifying questions as a comment on the issue, or makes the change on a side branch and opens a pull request that closes the issue. Answering its questions in a comment starts it again.
+
+Once Cloudflare Pages has built the branch, a second automation posts the preview address back on the issue, so the change can be reviewed in a browser before it is merged.
+
+A few things worth knowing:
+
+- Only people with write access to the repository can start the assistant. Labelling an existing issue `ai-task` also starts it.
+- Every run waits for a maintainer to approve it in the repository's Actions tab. Read the issue and all of its comments before approving: the assistant acts on everything written there, including comments from people outside the project.
+- It only ever opens a pull request. A human still reviews, approves and merges.
+- Keep the requests small. Anything larger is better raised as an 💡 Idea and discussed first.
+- It runs in the `ai-task` environment, which must have required reviewers set. Store `ANTHROPIC_API_KEY` as a secret of that environment, not as a repository secret.
 
 ## Knowledge Prerequisites
 

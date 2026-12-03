@@ -1,0 +1,138 @@
+name: AI Task
+
+on:
+  issues:
+    types:
+      - opened
+      - labeled
+  issue_comment:
+    types:
+      - created
+
+concurrency:
+  group: ai-task-${{ github.event.issue.number }}
+  # An issue created from the template fires both "opened" and "labeled".
+  # Cancelling keeps that to a single run, and makes the newest comment win.
+  cancel-in-progress: true
+
+jobs:
+  resolve:
+    # Only act on issues carrying the "ai-task" label, and only for people who
+    # can write to this repository. Never react to the assistant's own comments.
+    if: >-
+      github.event.issue.pull_request == null &&
+      contains(github.event.issue.labels.*.name, 'ai-task') &&
+      github.event.sender.type != 'Bot' &&
+      (github.event.action != 'labeled' || github.event.label.name == 'ai-task') &&
+      contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association || github.event.issue.author_association)
+    runs-on: ubuntu-latest
+    # Every run waits for a maintainer to approve it in the Actions tab before
+    # any step runs. The issue text and comments are untrusted input to an agent
+    # that can push branches, so a person must read them first.
+    # The "ai-task" environment must have "Required reviewers" set, and
+    # ANTHROPIC_API_KEY must be stored as a secret of that environment, not of
+    # the repository, so an unapproved run can never read it.
+    environment: ai-task
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+      actions: read
+      id-token: write
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - run: npm i
+
+      - uses: anthropics/claude-code-action@v1
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          track_progress: true
+          branch_prefix: ai/
+          claude_args: |
+            --model claude-opus-5
+            --max-turns 60
+            --allowedTools Read,Write,Edit,MultiEdit,Glob,Grep,Bash,WebFetch
+          prompt: |
+            You are resolving a change request filed as a GitHub issue on the Long Lane Pasture website.
+
+            REPOSITORY: ${{ github.repository }}
+            ISSUE: #${{ github.event.issue.number }}
+            DEFAULT BRANCH: ${{ github.event.repository.default_branch }}
+
+            Read the issue title, body and every comment on it before doing anything:
+
+                gh issue view ${{ github.event.issue.number }} --comments
+
+            Read CONTRIBUTING.md for the repository layout and conventions.
+
+            ## Step 1 — decide whether you can proceed
+
+            If the request is ambiguous, contradicts something already on the site, would touch
+            more than a handful of files, or needs information only a human has (exact wording,
+            a photo, a date, a decision between two reasonable options), do NOT guess.
+
+            Post your questions as a comment on the issue, apply the "ai-needs-answer" label,
+            and stop without changing any code:
+
+                gh issue comment ${{ github.event.issue.number }} --body "..."
+                gh issue edit ${{ github.event.issue.number }} --add-label ai-needs-answer
+
+            Ask few, specific, numbered questions that a non-technical trustee can answer.
+            Do not ask about things you can work out yourself from the code.
+
+            If earlier comments already answer your questions, remove the label and carry on:
+
+                gh issue edit ${{ github.event.issue.number }} --remove-label ai-needs-answer
+
+            ## Step 2 — make the change
+
+            Work on the branch this action has already created for you. Keep the change as small
+            as the request allows and match the surrounding code. Do not reformat unrelated files,
+            do not bump dependencies, and do not add tooling.
+
+            Then verify your work:
+
+                npm run format
+                npm run build
+
+            Both must pass. `npm run format` rewrites files, so commit whatever it changes.
+            CI fails the build if formatting produces a diff.
+
+            ## Step 3 — open a pull request
+
+            Commit with a short descriptive message, push the branch, and open a pull request
+            against the default branch:
+
+                gh pr create --base ${{ github.event.repository.default_branch }} \
+                  --title "..." \
+                  --body "..."
+
+            The body must:
+
+            - explain what changed and why, in plain English a trustee can follow
+            - contain the line `Resolves #${{ github.event.issue.number }}` so merging closes the issue
+            - list anything a reviewer should check by hand on the preview deployment
+            - state anything you were unsure about
+
+            Finally, comment on the issue with a link to the pull request. A separate workflow posts
+            the preview deployment address on the issue once Cloudflare Pages has built the branch,
+            so do not try to guess or post a preview address yourself.
+
+            ## Rules
+
+            - Never push to ${{ github.event.repository.default_branch }} and never merge the pull request.
+            - Never edit files under `dynamic/` or `out/`; they are generated.
+            - Never touch `.notes`, secrets, or anything outside this repository.
+            - If you cannot finish, say so plainly in a comment on the issue and leave the branch as it is.

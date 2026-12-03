@@ -1,0 +1,40 @@
+name: 📝 Content update
+description: Add or change text, photos, opening times, newsletters, or other content.
+labels:
+  - content
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of content
+      options:
+        - News or story
+        - Opening times or visiting information
+        - Newsletter
+        - Photos or gallery
+        - Wildlife or species list
+        - People (trustees, volunteers, friends)
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where on the site
+      description: The page or section this belongs to.
+      placeholder: https://longlanepasture.org/stories
+    validations:
+      required: true
+  - type: textarea
+    id: content
+    attributes:
+      label: The content
+      description: Paste the exact wording to use, or describe the change. Attach any images or PDF files here.
+    validations:
+      required: true
+  - type: input
+    id: deadline
+    attributes:
+      label: Needed by
+      description: Leave blank if there is no deadline.
+      placeholder: Before the open day on 12 May

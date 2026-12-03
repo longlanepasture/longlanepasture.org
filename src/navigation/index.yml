@@ -1,14 +1,24 @@
 # List of navigation items with titles, paths and visibility flags
 # The order of the items is the order they will appear in the navigation bar
+# The header (nav) holds the main pages; the footer holds the secondary ones,
+# so the two lists do not repeat each other. Donate is the one link in both.
 - name: Home
   path: /
+  footer: false
 - name: Visit
+  footer: false
 - name: Contribute
+  footer: false
 - name: History
+  footer: false
 - name: The Trust
+  footer: false
 - name: Stories
   nav: false
+- name: Newsletters
+  nav: false
 - name: Friends
+  footer: false
 - name: Recorded Species
   path: /species/
   nav: false

@@ -1,0 +1,47 @@
+name: 🐛 Bug report
+description: Something on the website is broken or looks wrong.
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for taking the time to report this. The more detail you can give, the faster it can be fixed.
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      description: The address of the page where you saw the problem.
+      placeholder: https://longlanepasture.org/visit
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: Describe the problem, and what you expected to see instead. Screenshots are very welcome.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open the visit page
+        2. Scroll to the opening times
+        3. The table overflows the screen
+  - type: dropdown
+    id: device
+    attributes:
+      label: Where did you see it
+      multiple: true
+      options:
+        - Phone
+        - Tablet
+        - Desktop
+        - Light mode
+        - Dark mode
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      placeholder: Safari 18 on iOS 18
