@@ -1,7 +1,9 @@
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { headers } from "./headers/index.ts";
+import { markdownPages } from "./markdown/index.ts";
 import { redirects } from "./redirects/index.ts";
+import { routes } from "./routes/index.ts";
 
 /**
  * Example: 1970-01-01
@@ -11,6 +13,7 @@ const datestamp = new Date().toISOString().split("T").shift() as string;
 const setups: [string, Promise<string>][] = [
 	["./out/_headers", headers()],
 	["./out/_redirects", redirects()],
+	["./out/_routes.json", routes()],
 ];
 
 Promise.all([
@@ -19,6 +22,7 @@ Promise.all([
 			await writeFileWithDirs(resolve(path), await content),
 	),
 	rm("./out/404", { recursive: true }),
+	markdownPages("./out"),
 ]);
 
 async function writeFileWithDirs(
